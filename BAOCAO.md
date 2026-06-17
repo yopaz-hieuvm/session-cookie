@@ -30,24 +30,25 @@ find $(php -r "echo sys_get_temp_dir();") -name "sess_<session_id>"
 ## Sơ đồ luồng hoạt động (Cookie & Session)
 
 ```mermaid
-flowchart LR
-  subgraph Client
-    Bc[Browser]
-    Ck[Cookie Storage]
-  end
+sequenceDiagram
+    participant U as User
+    participant B as Browser
+    participant P as PHP App
+    participant S as Session Storage
 
-  subgraph Server
-    Srv[PHP App]
-    Sess[Session storage file]
-  end
+    U->>B: Nhập username/password
+    B->>P: POST /?action=login
 
-  Bc -->|"Gửi Request kèm Cookie"| Srv
-  Srv -->|"Đọc Cookie: PHPSESSID"| Sess
-  Srv -->|"Trả về Set-Cookie hoặc PHPSESSID"| Bc
-  Bc --> Ck
-  Ck -->|"Lưu PHPSESSID trên trình duyệt"| Bc
+    P->>P: Kiểm tra tài khoản
+    P->>S: Lưu $_SESSION['user']
 
-  Note["Cookie lưu phía client<br/>Session lưu phía server"]
+    P-->>B: Set-Cookie: PHPSESSID
+    P-->>B: Set-Cookie: remember=hieu (nếu chọn Remember)
 
-  Srv -.-> Note
+    B->>P: GET /index.php\nkèm PHPSESSID + remember
+
+    P->>S: Đọc session theo PHPSESSID
+    S-->>P: Trả về user
+
+    P-->>B: Hiển thị thông tin đăng nhập
 ```
