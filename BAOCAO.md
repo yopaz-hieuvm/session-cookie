@@ -31,33 +31,26 @@ find $(php -r "echo sys_get_temp_dir();") -name "sess_<session_id>"
 
 ```mermaid
 flowchart LR
-  subgraph Client[Trình duyệt (Client)]
-    Bc[Browser]
-    Ck[Cookie Storage]
+  subgraph Client
+    Bc(Browser)
+    Ck("Cookie Storage")
   end
 
-  subgraph Server[Server (PHP)]
-    Srv[PHP App]
-    Sess[Session storage (file)]
+  subgraph Server
+    Srv("PHP App")
+    Sess("Session storage (file)")
   end
 
   Bc -->|Gửi Request (kèm Cookie)| Srv
   Srv -->|Đọc Cookie (ví dụ: PHPSESSID)| Sess
   Srv -->|Trả về Set-Cookie / Set PHPSESSID| Bc
   Bc --> Ck
-  Srv --> Sess
   Ck -->|Lưu PHPSESSID trên trình duyệt| Bc
 
   %% Ghi chú
   classDef note fill:#f9f,stroke:#333,stroke-width:0.5
-  note1[Cookie: lưu phía client; Session: lưu phía server]
+  note1("Cookie: lưu phía client; Session: lưu phía server")
   note1:::note
   Srv --- note1
 
 ```
-
-## Ghi chú thực tế khi kiểm tra
-
-- Kiểm tra Cookie: Mở Chrome DevTools → Application → Cookies để xem cookie theo domain và path.
-- Kiểm tra Session file: Sau khi gọi `session_start()` và ghi dữ liệu, lấy `session_id()` và tìm file sess_<id> trong `sys_get_temp_dir()`.
-- Lưu ý bảo mật: Không lưu dữ liệu nhạy cảm trong cookie chưa mã hoá; sử dụng session trên server để lưu thông tin quan trọng.
