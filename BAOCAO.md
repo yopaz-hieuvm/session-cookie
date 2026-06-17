@@ -32,25 +32,22 @@ find $(php -r "echo sys_get_temp_dir();") -name "sess_<session_id>"
 ```mermaid
 flowchart LR
   subgraph Client
-    Bc(Browser)
-    Ck("Cookie Storage")
+    Bc[Browser]
+    Ck[Cookie Storage]
   end
 
   subgraph Server
-    Srv("PHP App")
-    Sess("Session storage (file)")
+    Srv[PHP App]
+    Sess[Session storage file]
   end
 
-  Bc -->|Gửi Request (kèm Cookie)| Srv
-  Srv -->|Đọc Cookie (ví dụ: PHPSESSID)| Sess
-  Srv -->|Trả về Set-Cookie / Set PHPSESSID| Bc
+  Bc -->|"Gửi Request kèm Cookie"| Srv
+  Srv -->|"Đọc Cookie: PHPSESSID"| Sess
+  Srv -->|"Trả về Set-Cookie hoặc PHPSESSID"| Bc
   Bc --> Ck
-  Ck -->|Lưu PHPSESSID trên trình duyệt| Bc
+  Ck -->|"Lưu PHPSESSID trên trình duyệt"| Bc
 
-  %% Ghi chú
-  classDef note fill:#f9f,stroke:#333,stroke-width:0.5
-  note1("Cookie: lưu phía client; Session: lưu phía server")
-  note1:::note
-  Srv --- note1
+  Note["Cookie lưu phía client<br/>Session lưu phía server"]
 
+  Srv -.-> Note
 ```
